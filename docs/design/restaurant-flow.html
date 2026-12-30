@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZAQSA Restaurant: onboarding and service flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #fff; }
+  svg { display: block; width: 100%; height: auto; max-height: 100vh; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+  .h { font-family: "Fraunces", Georgia, serif; }
+  @page { size: 420mm 236mm; margin: 0; }
+</style>
+</head>
+<body>
+<svg id="c" viewBox="0 0 1600 900" role="img" aria-label="Flowchart: from a demo request to a guest paying the bill"></svg>
+<script>
+const COL = { owner: ['#f6effa', '#6b2f75'], team: ['#eef3fc', '#2f5aa8'], system: ['#f3f4f6', '#5b6270'], staff: ['#fff6e5', '#a86a0a'], guest: ['#ebf7f4', '#17705c'], stop: ['#fdefee', '#b3342c'] };
+const svg = document.getElementById('c');
+const el = (tag, attrs, text) => {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text !== undefined) n.textContent = text;
+  return svg.appendChild(n);
+};
+svg.innerHTML = '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a4f5a"/></marker><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".10"/></filter></defs>';
+const text = (x, y, s, o = {}) => el('text', { x, y, 'text-anchor': o.anchor || 'middle', 'font-size': o.size || 14, 'font-weight': o.bold ? 600 : 400, class: o.head ? 'h' : '', fill: o.fill || '#2b2f38' }, s);
+const arrow = (d) => el('path', { d, fill: 'none', stroke: '#4a4f5a', 'stroke-width': 1.6, 'marker-end': 'url(#a)' });
+
+// box: centre x, centre y, width, height, category, title lines, detail lines
+function box(cx, cy, w, h, cat, title, detail = []) {
+  const [fill, stroke] = COL[cat];
+  el('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 10, fill, stroke, 'stroke-width': 1.3, filter: 'url(#s)' });
+  let y = cy - (title.length * 19 + detail.length * 17 + (detail.length ? 6 : 0)) / 2 + 14;
+  for (const t of title) { text(cx, y, t, { size: 15, bold: true, head: true }); y += 19; }
+  y += detail.length ? 4 : 0;
+  for (const t of detail) { text(cx, y, t, { size: 12.5, fill: '#4f5563' }); y += 17; }
+}
+function diamond(cx, cy, w, h, cat, lines) {
+  const [fill, stroke] = COL[cat];
+  el('polygon', { points: `${cx},${cy - h / 2} ${cx + w / 2},${cy} ${cx},${cy + h / 2} ${cx - w / 2},${cy}`, fill, stroke, 'stroke-width': 1.3, filter: 'url(#s)' });
+  lines.forEach((t, i) => text(cx, cy - (lines.length - 1) * 9 + i * 18 + 5, t, { size: 14, bold: true }));
+}
+const phase = (y, s, x = 40) => { text(x, y, s, { anchor: 'start', size: 13, bold: true, fill: '#6b7280' }); el('line', { x1: 40, y1: y + 9, x2: 1560, y2: y + 9, stroke: '#e5e7eb' }); };
+
+text(40, 44, 'ZAQSA Restaurant: onboarding and service flow', { anchor: 'start', size: 27, bold: true, head: true });
+[['owner', 'Restaurant owner'], ['team', 'ZAQSA team'], ['system', 'Automatic'], ['staff', 'Restaurant staff'], ['guest', 'Guest']].forEach(([c, label], i) => {
+  const x = 790 + i * 160;
+  el('rect', { x, y: 30, width: 16, height: 16, rx: 4, fill: COL[c][0], stroke: COL[c][1] });
+  text(x + 24, 43, label, { anchor: 'start', size: 13 });
+});
+
+// Row 1: demo request
+phase(92, '1. Demo request');
+box(160, 185, 240, 110, 'owner', ['Owner books a demo'], ['restaurant.zaqsa.com', 'Name, restaurant, city,', 'phone or e-mail']);
+box(490, 185, 240, 110, 'system', ['Request appears in', 'the team panel'], ['team.restaurants.zaqsa.com']);
+box(820, 185, 240, 110, 'team', ['We talk with', 'the owner'], ['by phone or e-mail']);
+diamond(1130, 185, 190, 120, 'team', ['Owner says', 'yes?']);
+box(1440, 185, 220, 80, 'stop', ['Marked "lost"'], ['We do not proceed']);
+arrow('M280 185H370'); arrow('M610 185H700'); arrow('M940 185H1035'); arrow('M1225 185H1330');
+text(1275, 175, 'NO', { bold: true, size: 13 });
+arrow('M1130 245V292H160V355'); text(1148, 268, 'YES', { anchor: 'start', bold: true, size: 13 });
+
+// Row 2: setup
+phase(322, '2. Setup');
+box(160, 440, 240, 170, 'team', ['We create the', 'restaurant'], ['Restaurant name,', 'address name, owner name,', 'owner e-mail,', 'GSTIN (optional)']);
+box(450, 440, 260, 170, 'system', ['Two links are made'], ['<name>.restaurant.zaqsa.com', '<name>.menu.zaqsa.com', 'Owner gets an e-mail with', 'a password setup link', '(works for 24 hours)']);
+box(720, 440, 200, 170, 'owner', ['Owner sets a', 'password and', 'signs in'], ['with e-mail']);
+box(975, 440, 230, 170, 'owner', ['Owner sets up the', 'restaurant'], ['Address and GSTIN,', 'GST percent, UPI ID,', 'menu, tables, and at least', 'one manager or cashier']);
+diamond(1240, 440, 200, 130, 'system', ['All setup', 'items done?']);
+box(1465, 440, 190, 100, 'owner', ['Open for guests'], ['Owner or ZAQSA team']);
+arrow('M280 440H320'); arrow('M580 440H620'); arrow('M820 440H860'); arrow('M1090 440H1140'); arrow('M1340 440H1370');
+text(1355, 430, 'YES', { bold: true, size: 13 });
+arrow('M1240 375V342H975V355'); text(1108, 336, 'NO', { bold: true, size: 13 });
+
+// staff access
+box(975, 607, 320, 100, 'staff', ['Staff get access'], ['Owner or manager adds them: Staff ID and', 'one-time setup code (24 hours).', 'Each one chooses their own PIN and signs in.']);
+arrow('M975 525V557');
+
+// Row 3: service
+phase(702, '3. Service (after the restaurant is open)', 152);
+const row = [
+  ['guest', ['Guest scans the', 'table QR'], ['<name>.menu.zaqsa.com', 'No sign-in']],
+  ['guest', ['Guest orders', 'from the menu'], []],
+  ['staff', ['Kitchen accepts', 'and cooks'], []],
+  ['staff', ['Food is served'], []],
+  ['guest', ['Guest asks for', 'the bill'], []],
+  ['staff', ['Cashier takes', 'payment'], ['Cash, UPI or card']],
+  ['staff', ['Table is closed'], []],
+];
+row.forEach(([cat, title, detail], i) => {
+  box(135 + i * 222, 790, 190, 100, cat, title, detail);
+  if (i) arrow(`M${135 + i * 222 - 127} 790H${135 + i * 222 - 95}`);
+});
+arrow('M1465 490V676H135V740');
+</script>
+</body>
+</html>
