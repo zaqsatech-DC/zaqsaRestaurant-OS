@@ -27,7 +27,7 @@ export function Header() {
 export const Footer = () => (
   <footer className="px-4 py-10 text-center text-sm text-ink/60">
     <Logo />
-    <p className="mt-2">New Delhi · India · © 2026 ZAQSA</p>
+    <p className="mt-2">New Delhi · India · © {new Date().getFullYear()} ZAQSA</p>
     <a className="mt-1 inline-block underline" href="https://zaqsa.com/">zaqsa.com</a>
   </footer>
 )
